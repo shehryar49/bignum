@@ -2,13 +2,22 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
-void test_multiplication()
+
+
+void test_mul1()
 {
     bignum a({0xfffffff});
     bignum i({0xfffffff});
     bignum c = a * i;
     const std::vector<uint32_t>& limbs = c.get_limbs();
     assert(limbs == std::vector<uint32_t>{0xe0000001, 0xffffff });
+}
+void test_mul2()
+{
+    bignum a({0x00000000, 0x1});
+    bignum r = a * a;
+    auto limbs = r.get_limbs();
+    assert(limbs == std::vector<uint32_t>{0x0, 0x0, 0x1});
 }
 void test_sub1()
 {
@@ -32,15 +41,21 @@ void run_tests()
 {
     test_sub1();
     test_sub2();
-    test_multiplication();
-
+    test_mul1();
+    test_mul2();
+}
+void perf_benchmark(int N)
+{
+    std::vector<uint32_t> init_vec;
+    init_vec.resize(N, 0xffffffff);
+    bignum a(init_vec);
+    bignum b(init_vec);
+    bignum c = a*b;
 }
 int main(int argc, const char* argv[])
 {
-    run_tests();
     if(argc != 2)
         return 0;
-    // -  - 
     int N = atoi(argv[1]);
     std::vector<uint32_t> vec;
     // 0xf ff ff ff 0x0f ff ff ff

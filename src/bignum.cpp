@@ -5,7 +5,7 @@
 #include <vector>
 
 #define BIGNUM_DIGIT_MAX 0xffffffff
-#define KARATSUBA_THRESHOLD 5
+#define KARATSUBA_THRESHOLD 100
 
 bignum::bignum()
 {
@@ -146,12 +146,12 @@ bignum bignum::operator-(const bignum& rhs) const
 }
 bignum bignum::karatsuba(const bignum& X, const bignum& Y) const
 {
-    if(X.digits.size() + Y.digits.size() < KARATSUBA_THRESHOLD)
+    if(X.digits.size() + Y.digits.size()  < KARATSUBA_THRESHOLD)
+    {
         return X*Y;
-
+    }
     size_t l1 = X.digits.size();
     size_t l2 = Y.digits.size();
-    puts("-- begin karatsuba --");
     size_t m1 = l1/2;
     size_t m2 = l2/2;
 
@@ -176,19 +176,10 @@ bignum bignum::karatsuba(const bignum& X, const bignum& Y) const
     bignum ac = karatsuba(a, c);
     bignum bd = karatsuba(b, d);
     bignum ad_plus_bc = karatsuba(a + b,  c + d) - ac - bd;
-    printf("m = %zu\n",m);
-    a.print_hex();
-    b.print_hex();
-    c.print_hex();
-    d.print_hex();
-    ac.print_hex();
-    bd.print_hex();
-    ad_plus_bc.print_hex();
     ac.digits.insert(ac.digits.begin(), 2 * m, 0);
     ad_plus_bc.digits.insert(ad_plus_bc.digits.begin(), m, 0);
 
     bignum r = ac + ad_plus_bc + bd;
-    puts("-- end karatsuba --");
     return r;
 }
 bignum bignum::operator*(const bignum& rhs) const
@@ -207,7 +198,7 @@ bignum bignum::operator*(const bignum& rhs) const
         for(size_t j = 0; j < rhs.digits.size(); j++)
         {
             uint64_t a = digits[i];
-            uint64_t b = rhs.digits[i];
+            uint64_t b = rhs.digits[j];
             uint64_t r = a * b + carry; // digit_max * digit_max + digit_max - 1 < uint64_max
             tmp.digits.push_back(r & BIGNUM_DIGIT_MAX);
             carry = (r >> 32);
@@ -216,8 +207,6 @@ bignum bignum::operator*(const bignum& rhs) const
             tmp.digits.push_back(carry);
         result.add(tmp);
     }
-    //if(carry)
-    //    result.digits.push_back(carry);
     return result;
 }
 
