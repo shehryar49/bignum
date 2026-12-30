@@ -130,6 +130,30 @@ void bignum::sub(const bignum& rhs)
     if(i == digits.size() && zeros < digits.size())
         digits.erase(digits.end() - zeros, digits.end());
 }
+void bignum::lshift(bool carryin)
+{
+    uint32_t mask = carryin;
+    //   ff ff ff ff
+    // 0x10 00 00 00
+    for(size_t i = 0; i < digits.size(); i++)
+    {
+        bool next_carry = digits[i] & 0x10000000;
+        digits[i] = (digits[i] << 1) | mask;
+        mask = next_carry;
+    }
+}
+bool bignum::rshift()
+{
+    bool carry = 0;
+    uint32_t mask = 0x10000000;
+    for(auto it = digits.rbegin(); it != digits.rend(); it++)
+    {
+        bool next_carry = (*it) & mask;
+        (*it) = ((*it) >> 1) | ((carry) ? mask : 0);
+        carry = next_carry;
+    }
+    return carry;
+}
 bignum bignum::operator+(const bignum& rhs) const
 {
     bignum result = *this;

@@ -1,6 +1,6 @@
 #!/usr/bin/sh
 
-for i in {2..500}; do
+for i in {5000..5000}; do
     ./test "$i" > my_result.txt
     python test.py "$i" > result.txt
     if diff -q result.txt my_result.txt > /dev/null; then

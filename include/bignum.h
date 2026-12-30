@@ -26,6 +26,8 @@ public:
     void increment();
     void add(const bignum& rhs);
     void sub(const bignum& rhs);
+    void lshift(bool carryin = false);
+    bool rshift();
 
     void print_hex() const;
     const std::vector<uint32_t>& get_limbs(); //for testing only
